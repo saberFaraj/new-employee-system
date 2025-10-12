@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- أنيميشن ترحيب -->
+    <div class="welcome-animation">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8 text-center">
+                    <div class="welcome-card animate__animated animate__fadeInDown">
+                        <h1 class="display-4 mb-3">مرحباً 👋</h1>
+                        <p class="lead">نظام إدارة الموظفين المتكامل</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- بطاقات الإحصائيات -->
+    <div class="container mt-5">
+        <div class="row g-4">
+            <!-- بطاقة الموظفين -->
+            <div class="col-md-3">
+                <div class="stats-card card-1 animate__animated animate__fadeInLeft">
+                    <div class="card-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>{{ employees_count }}</h3>
+                        <p>الموظفين</p>
+                    </div>
+                    <a href="{{ url_for('index') }}" class="card-link">
+                        <i class="bi bi-arrow-left"></i> إدارة الموظفين
+                    </a>
+                </div>
+            </div>
+
+            <!-- بطاقة الملفات -->
+            <div class="col-md-3">
+                <div class="stats-card card-2 animate__animated animate__fadeInLeft animate__delay-1s">
+                    <div class="card-icon">
+                        <i class="bi bi-folder-fill"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>{{ files_count }}</h3>
+                        <p>الملفات</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة الأرشيف -->
+            <div class="col-md-3">
+                <div class="stats-card card-3 animate__animated animate__fadeInRight animate__delay-1s">
+                    <div class="card-icon">
+                        <i class="bi bi-archive-fill"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>{{ archive_count }}</h3>
+                        <p>الأرشيف</p>
+                    </div>
+                    <a href="{{ url_for('archive') }}" class="card-link">
+                        <i class="bi bi-arrow-left"></i> الأرشيف
+                    </a>
+                </div>
+            </div>
+
+            <!-- بطاقة الشكاوى -->
+            <div class="col-md-3">
+                <div class="stats-card card-4 animate__animated animate__fadeInRight">
+                    <div class="card-icon">
+                        <i class="bi bi-chat-dots-fill"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>{{ complaints_count }}</h3>
+                        <p>الشكاوى</p>
+                    </div>
+                    <a href="{{ url_for('human_rights') }}" class="card-link">
+                        <i class="bi bi-arrow-left"></i> حقوق الإنسان
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- بطاقات الوصول السريع -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="mb-4">الوصول السريع</h3>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="quick-access-card">
+                            <div class="quick-icon">
+                                <i class="bi bi-plus-circle-fill"></i>
+                            </div>
+                            <h5>إضافة موظف جديد</h5>
+                            <p>إضافة موظف جديد إلى النظام</p>
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">فتح</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="quick-access-card">
+                            <div class="quick-icon">
+                                <i class="bi bi-graph-up"></i>
+                            </div>
+                            <h5>احصائيات الحضور</h5>
+                            <p>عرض إحصائيات الحضور والإنصراف</p>
+                            <a href="{{ url_for('attendance_dashboard') }}" class="btn btn-primary">فتح</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="quick-access-card">
+                            <div class="quick-icon">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <h5>إعدادات الاستمارات</h5>
+                            <p>إدارة حقول ادخال لاستمارات الموظفين</p>
+                            <a href="{{ url_for('form_settings') }}" class="btn btn-primary">فتح</a>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

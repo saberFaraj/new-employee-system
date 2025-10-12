@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person-badge"></i> استمارة الموظف: {{ employee.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- النموذج الرئيسي الموحد -->
+                <form method="POST" action="{{ url_for('save_employee_form', employee_id=employee.id) }}" enctype="multipart/form-data" id="mainForm">
+                    <div class="row">
+                        <!-- العمود الأول: بيانات الموظف الأساسية -->
+                        <div class="col-md-8">
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">البيانات الأساسية</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        {% for field in form_settings %}
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                {{ field.field_label }}
+                                                {% if field.is_required %}<span class="text-danger">*</span>{% endif %}
+                                            </label>
+                                            
+                                            {% if field.field_type == 'text' %}
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   name="{{ field.field_name }}"
+                                                   value="{{ form_data[field.field_name] or '' }}"
+                                                   {% if field.is_required %}required{% endif %}>
+                                                   
+                                            {% elif field.field_type == 'date' %}
+                                            <input type="date" 
+                                                   class="form-control" 
+                                                   name="{{ field.field_name }}"
+                                                   value="{{ form_data[field.field_name] or '' }}"
+                                                   {% if field.is_required %}required{% endif %}>
+                                                   
+                                            {% elif field.field_type == 'select' %}
+                                            <select class="form-select" 
+                                                    name="{{ field.field_name }}"
+                                                    {% if field.is_required %}required{% endif %}>
+                                                <option value="">اختر...</option>
+                                                {% for option in field.field_options.split(',') %}
+                                                <option value="{{ option.strip() }}" 
+                                                        {% if form_data[field.field_name] == option.strip() %}selected{% endif %}>
+                                                    {{ option.strip() }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                            {% endif %}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- العمود الثاني: صورة الموظف -->
+                        <div class="col-md-4">
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">صورة الموظف</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <!-- معاينة الصورة -->
+                                    <div id="imagePreview" style="display: none; margin-bottom: 15px;">
+                                        <img id="previewImage" class="img-fluid rounded mb-2" style="max-height: 180px;" alt="معاينة الصورة">
+                                        <p class="text-info"><i class="bi bi-eye"></i> معاينة الصورة المحددة</p>
+                                    </div>
+
+                                    <!-- الصورة الحالية -->
+                                    <div id="currentPhoto">
+                                        {% if photos and photos[0] %}
+                                        <img src="{{ url_for('download_employee_photo', filename=photos[0].photo_filename) }}" 
+                                             class="img-fluid rounded mb-3" 
+                                             style="max-height: 180px;"
+                                             alt="صورة الموظف {{ employee.name }}"
+                                             onerror="this.style.display='none'; document.getElementById('noPhoto').style.display='block';">
+                                        <p class="text-success"><i class="bi bi-check-circle"></i> الصورة الحالية</p>
+                                        {% else %}
+                                        <div id="noPhoto" class="text-muted mb-3">
+                                            <div style="width: 150px; height: 150px; border: 2px dashed #dee2e6; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                                <div style="text-align: center;">
+                                                    <i class="bi bi-person-square" style="font-size: 48px; color: #dee2e6;"></i>
+                                                    <p style="color: #6c757d; margin-top: 10px;">لا توجد صورة</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- حقل رفع الصورة -->
+                                    <div class="mb-3">
+                                        <label for="photo" class="form-label">رفع صورة جديدة</label>
+                                        <input type="file" class="form-control" name="photo" id="photo" accept="image/*">
+                                        <small class="form-text text-muted">الحد الأقصى: 5MB - المسموح: PNG, JPG, JPEG, GIF</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- معلومات إضافية -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">معلومات النظام</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>اسم الموظف:</strong> {{ employee.name }}</p>
+                                    <p><strong>القسم:</strong> {{ employee.department }}</p>
+                                    <p><strong>تاريخ الإضافة:</strong> {{ employee.created_at.strftime('%Y-%m-%d') }}</p>
+                                    <p><strong>عدد الملفات:</strong> {{ employee.files|length }}</p>
+                                    {% if photos and photos[0] %}
+                                    <p><strong>آخر تحديث للصورة:</strong> {{ photos[0].uploaded_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- أزرار الحفظ والطباعة -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ url_for('employee_forms') }}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-right"></i> العودة للقائمة
+                                </a>
+                                <div class="btn-group">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-save"></i> حفظ البيانات والصورة
+                                    </button>
+                                    <a href="{{ url_for('print_employee_form', employee_id=employee.id) }}" 
+                                       class="btn btn-success" target="_blank">
+                                        <i class="bi bi-printer"></i> طباعة الاستمارة
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

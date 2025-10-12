@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-plus-circle"></i> إضافة حقل جديد</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_form_field') }}">
+                    <div class="mb-3">
+                        <label class="form-label">اسم الحقل (إنجليزي)</label>
+                        <input type="text" class="form-control" name="field_name" required 
+                               placeholder="مثال: full_name, birth_date">
+                        <small class="form-text text-muted">استخدم أسماء إنجليزية بدون مسافات</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">عنوان الحقل (عربي)</label>
+                        <input type="text" class="form-control" name="field_label" required 
+                               placeholder="مثال: الاسم الكامل, تاريخ الميلاد">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">نوع الحقل</label>
+                        <select class="form-select" name="field_type" id="fieldType" required>
+                            <option value="">اختر نوع الحقل...</option>
+                            <option value="text">نص</option>
+                            <option value="date">تاريخ</option>
+                            <option value="select">قائمة اختيار</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="optionsField" style="display: none;">
+                        <label class="form-label">خيارات القائمة (افصل بفاصلة)</label>
+                        <textarea class="form-control" name="field_options" 
+                                  placeholder="مثال: خيار 1, خيار 2, خيار 3"></textarea>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" name="is_required">
+                        <label class="form-check-label">حقل مطلوب</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-plus"></i> إضافة الحقل
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0"><i class="bi bi-list-check"></i> الحقول المضافة</h5>
+            </div>
+            <div class="card-body">
+                {% if form_settings %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>اسم الحقل</th>
+                                <th>العنوان</th>
+                                <th>النوع</th>
+                                <th>مطلوب</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for field in form_settings %}
+                            <tr>
+                                <td>{{ field.display_order }}</td>
+                                <td><code>{{ field.field_name }}</code></td>
+                                <td>{{ field.field_label }}</td>
+                                <td>
+                                    <span class="badge bg-{% if field.field_type == 'text' %}info{% elif field.field_type == 'date' %}warning{% else %}success{% endif %}">
+                                        {% if field.field_type == 'text' %}نص
+                                        {% elif field.field_type == 'date' %}تاريخ
+                                        {% else %}قائمة{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if field.is_required %}
+                                    <span class="badge bg-danger">نعم</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">لا</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#deleteFieldModal{{ field.id }}">
+                                        <i class="bi bi-trash"></i> حذف
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Modal حذف الحقل -->
+                            <div class="modal fade" id="deleteFieldModal{{ field.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">تأكيد الحذف</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p>هل أنت متأكد من أنك تريد حذف الحقل <strong>"{{ field.field_label }}"</strong>؟</p>
+                                            <p class="text-danger">سيتم حذف جميع البيانات المرتبطة بهذا الحقل.</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                            <a href="{{ url_for('delete_form_field', field_id=field.id) }}" class="btn btn-danger">حذف الحقل</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inboxes display-4 text-muted"></i>
+                    <p class="mt-3">لا توجد حقول مضافة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

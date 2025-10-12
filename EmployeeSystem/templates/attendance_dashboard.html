@@ -1,0 +1,543 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-graph-up"></i> لوحة إحصائيات الحضور والانصراف
+                </h5>
+                <div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#clearTodayModal">
+                            <i class="bi bi-arrow-clockwise"></i> تصفية اليوم
+                        </button>
+                        <a href="{{ url_for('print_daily_report') }}" class="btn btn-success btn-sm" target="_blank">
+                            <i class="bi bi-printer"></i> طباعة تقرير اليوم
+                        </a>
+                        <a href="{{ url_for('attendance_archive') }}" class="btn btn-info btn-sm">
+                            <i class="bi bi-archive"></i> أرشيف الحضور
+                        </a>
+                        <a href="{{ url_for('index') }}" class="btn btn-light btn-sm">
+                            <i class="bi bi-arrow-right"></i> العودة للقائمة
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- إحصائيات عامة -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center bg-success text-white">
+                            <div class="card-body">
+                                <h3>{{ overall_stats.total_employees }}</h3>
+                                <p class="mb-0">إجمالي الموظفين</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center bg-info text-white">
+                            <div class="card-body">
+                                <h3>{{ overall_stats.present_today }}</h3>
+                                <p class="mb-0">حضروا اليوم</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center bg-warning text-dark">
+                            <div class="card-body">
+                                <h3>{{ overall_stats.average_hours }}</h3>
+                                <p class="mb-0">متوسط الساعات</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center bg-danger text-white">
+                            <div class="card-body">
+                                <h3>{{ overall_stats.absent_today }}</h3>
+                                <p class="mb-0">غائبون اليوم</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم الغائبين اليوم -->
+                {% if absent_today_list %}
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card border-danger">
+                            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <i class="bi bi-exclamation-triangle"></i> الموظفين الغائبين اليوم
+                                    <span class="badge bg-light text-danger ms-2">{{ absent_today_list|length }}</span>
+                                </h6>
+                                <small>تاريخ اليوم: {{ today_date }}</small>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for employee in absent_today_list %}
+                                    <div class="col-md-3 mb-3">
+                                        <div class="card absent-card">
+                                            <div class="card-body text-center">
+                                                <div class="absent-avatar mb-2">
+                                                    <i class="bi bi-person-x display-4 text-danger"></i>
+                                                </div>
+                                                <h6 class="card-title">{{ employee.name }}</h6>
+                                                <p class="card-text text-muted small">{{ employee.department }}</p>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{{ url_for('employee_attendance', employee_id=employee.id) }}" 
+                                                       class="btn btn-outline-primary btn-sm">
+                                                        <i class="bi bi-clock"></i> التفاصيل
+                                                    </a>
+                                                    <button type="button" class="btn btn-outline-info btn-sm" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#markVacationModal{{ employee.id }}">
+                                                        <i class="bi bi-calendar-check"></i> إجازة
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Modal تسجيل إجازة للغائب -->
+                                        <div class="modal fade" id="markVacationModal{{ employee.id }}" tabindex="-1">
+                                            <div class="modal-dialog modal-sm">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h6 class="modal-title">تسجيل إجازة</h6>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <form method="POST" action="{{ url_for('mark_vacation', employee_id=employee.id) }}">
+                                                        <div class="modal-body">
+                                                            <p class="small">تسجيل إجازة للموظف <strong>{{ employee.name }}</strong>؟</p>
+                                                            <input type="hidden" name="vacation_type" value="إجازة عادية">
+                                                            <textarea class="form-control form-control-sm" name="notes" rows="2" placeholder="ملاحظات..."></textarea>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">إلغاء</button>
+                                                            <button type="submit" class="btn btn-info btn-sm">تسجيل</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- تقرير الحضور اليومي -->
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">تقرير الحضور ليوم {{ today_date }}</h6>
+                        <div>
+                            <span class="badge bg-success">حاضر: {{ overall_stats.present_today }}</span>
+                            <span class="badge bg-danger ms-1">غائب: {{ overall_stats.absent_today }}</span>
+                            <span class="badge bg-info ms-1">إجازة: {{ overall_stats.vacation_today }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>اسم الموظف</th>
+                                        <th>القسم</th>
+                                        <th>الحضور</th>
+                                        <th>الانصراف</th>
+                                        <th>ساعات العمل</th>
+                                        <th>الحالة</th>
+                                        <th>ملاحظات</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for employee in today_attendance %}
+                                    <tr class="{% if not employee.today_record or employee.today_record.status == 'غائب' %}table-danger{% elif employee.today_record.status == 'إجازة' %}table-info{% endif %}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if not employee.today_record or employee.today_record.status == 'غائب' %}
+                                                <i class="bi bi-person-x text-danger me-2"></i>
+                                                {% elif employee.today_record.status == 'إجازة' %}
+                                                <i class="bi bi-calendar-check text-info me-2"></i>
+                                                {% else %}
+                                                <i class="bi bi-person-check text-success me-2"></i>
+                                                {% endif %}
+                                                {{ employee.name }}
+                                            </div>
+                                        </td>
+                                        <td>{{ employee.department }}</td>
+                                        <td>
+                                            {% if employee.today_record and employee.today_record.check_in %}
+                                                <span class="text-success">{{ employee.today_record.check_in.strftime('%H:%M') }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if employee.today_record and employee.today_record.check_out %}
+                                                <span class="text-warning">{{ employee.today_record.check_out.strftime('%H:%M') }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if employee.today_record and employee.today_record.work_hours %}
+                                                <span class="badge bg-success">{{ employee.today_record.work_hours }} ساعة</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">0 ساعة</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if employee.today_record %}
+                                                {% if employee.today_record.check_in and employee.today_record.check_out %}
+                                                    <span class="badge bg-success">مكتمل</span>
+                                                {% elif employee.today_record.check_in %}
+                                                    <span class="badge bg-warning">حاضر</span>
+                                                {% elif employee.today_record.status == 'إجازة' %}
+                                                    <span class="badge bg-info">إجازة</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">غائب</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="badge bg-danger">غائب</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ employee.today_record.notes if employee.today_record and employee.today_record.notes else '-' }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('employee_attendance', employee_id=employee.id) }}" 
+                                                   class="btn btn-outline-primary">
+                                                    <i class="bi bi-clock"></i>
+                                                </a>
+                                                {% if not employee.today_record or employee.today_record.status != 'إجازة' %}
+                                                <button type="button" class="btn btn-outline-info" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#quickVacationModal{{ employee.id }}">
+                                                    <i class="bi bi-calendar-check"></i>
+                                                </button>
+                                                {% endif %}
+                                            </div>
+
+                                            <!-- Modal سريع لتسجيل إجازة -->
+                                            <div class="modal fade" id="quickVacationModal{{ employee.id }}" tabindex="-1">
+                                                <div class="modal-dialog modal-sm">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h6 class="modal-title">تسجيل إجازة</h6>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <form method="POST" action="{{ url_for('mark_vacation', employee_id=employee.id) }}">
+                                                            <div class="modal-body">
+                                                                <p class="small">تسجيل إجازة لـ <strong>{{ employee.name }}</strong>؟</p>
+                                                                <select class="form-select form-select-sm mb-2" name="vacation_type">
+                                                                    <option value="إجازة عادية">إجازة عادية</option>
+                                                                    <option value="إجازة مرضية">إجازة مرضية</option>
+                                                                    <option value="إجازة رسمية">إجازة رسمية</option>
+                                                                </select>
+                                                                <textarea class="form-control form-control-sm" name="notes" rows="2" placeholder="ملاحظات..."></textarea>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">إلغاء</button>
+                                                                <button type="submit" class="btn btn-info btn-sm">تسجيل</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إحصائيات حسب الأقسام -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">نسبة الحضور حسب الأقسام</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>القسم</th>
+                                                <th>عدد الموظفين</th>
+                                                <th>الحضور اليوم</th>
+                                                <th>النسبة</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for dept in department_stats %}
+                                            <tr>
+                                                <td>{{ dept.department }}</td>
+                                                <td>{{ dept.total_employees }}</td>
+                                                <td>{{ dept.present_today }}</td>
+                                                <td>
+                                                    <div class="progress">
+                                                        <div class="progress-bar" role="progressbar" 
+                                                             data-attendance-rate="{{ dept.attendance_rate }}"
+                                                             style="width: 0%;">
+                                                            {{ dept.attendance_rate }}%
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">أعلى الموظفين من حيث ساعات العمل</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>اسم الموظف</th>
+                                                <th>القسم</th>
+                                                <th>متوسط الساعات</th>
+                                                <th>نسبة الحضور</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for emp in top_employees %}
+                                            <tr>
+                                                <td>{{ emp.name }}</td>
+                                                <td>{{ emp.department }}</td>
+                                                <td>
+                                                    <span class="badge bg-success">{{ emp.avg_hours }} ساعة</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-info">{{ emp.attendance_rate }}%</span>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إحصائيات شهرية -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">إحصائيات الحضور الشهرية</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h6>إجمالي أيام العمل</h6>
+                                            <h3 class="text-primary">{{ monthly_stats.total_working_days }}</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h6>متوسط الحضور اليومي</h6>
+                                            <h3 class="text-success">{{ monthly_stats.avg_daily_attendance }}%</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h6>إجمالي ساعات العمل</h6>
+                                            <h3 class="text-warning">{{ monthly_stats.total_work_hours }}</h3>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center p-3 bg-light rounded">
+                                            <h6>متوسط الساعات/يوم</h6>
+                                            <h3 class="text-info">{{ monthly_stats.avg_hours_per_day }}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal تصفية اليوم -->
+<div class="modal fade" id="clearTodayModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تصفية سجلات اليوم</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-exclamation-triangle"></i> تنبيه مهم</h6>
+                    <p class="mb-0">سيتم حذف جميع سجلات الحضور والانصراف ليوم <strong>{{ today_date }}</strong>.</p>
+                    <p class="mb-0">هذا الإجراء لا يمكن التراجع عنه وسيسمح بتسجيل جديد لليوم التالي.</p>
+                </div>
+                <div class="mt-3">
+                    <h6>الإحصائيات الحالية ليوم {{ today_date }}:</h6>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>عدد الحاضرين:</span>
+                            <span class="badge bg-success">{{ overall_stats.present_today }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>عدد الغائبين:</span>
+                            <span class="badge bg-danger">{{ overall_stats.absent_today }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>عدد الموجودين بإجازة:</span>
+                            <span class="badge bg-info">{{ overall_stats.vacation_today }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <a href="{{ url_for('clear_today_attendance') }}" class="btn btn-warning">تأكيد التصفية</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.absent-card {
+    border: 2px solid #e74c3c;
+    transition: all 0.3s ease;
+}
+
+.absent-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+}
+
+.absent-avatar {
+    width: 60px;
+    height: 60px;
+    background: #ffeaea;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.table-danger {
+    background-color: #ffeaea !important;
+}
+
+.table-info {
+    background-color: #e8f4fd !important;
+}
+
+.quick-action-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 4px;
+}
+
+.progress-bar {
+    border-radius: 4px;
+    transition: width 0.5s ease-in-out;
+}
+
+.attendance-stats .card {
+    transition: all 0.3s ease;
+}
+
+.attendance-stats .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* تنسيقات الاستجابة للجوال */
+@media (max-width: 768px) {
+    .btn-group .btn-sm {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .absent-card .btn-group {
+        flex-direction: column;
+    }
+    
+    .absent-card .btn {
+        margin-bottom: 5px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // تحديث أشرطة التقدم
+    const progressBars = document.querySelectorAll('.progress-bar[data-attendance-rate]');
+    
+    progressBars.forEach(function(bar) {
+        const attendanceRate = parseFloat(bar.getAttribute('data-attendance-rate'));
+        
+        setTimeout(() => {
+            bar.style.width = attendanceRate + '%';
+            
+            // إضافة لون حسب النسبة
+            if (attendanceRate >= 80) {
+                bar.classList.add('bg-success');
+            } else if (attendanceRate >= 60) {
+                bar.classList.add('bg-warning');
+            } else {
+                bar.classList.add('bg-danger');
+            }
+        }, 100);
+    });
+
+    // تحديث الوقت الحالي
+    function updateCurrentTime() {
+        const now = new Date();
+        const timeElements = document.querySelectorAll('.current-time');
+        timeElements.forEach(function(element) {
+            element.textContent = now.toLocaleTimeString('ar-EG');
+        });
+    }
+    
+    setInterval(updateCurrentTime, 1000);
+    updateCurrentTime();
+
+    // التحديث التلقائي كل دقيقتين
+    setTimeout(function() {
+        window.location.reload();
+    }, 120000);
+});
+</script>
+{% endblock %}

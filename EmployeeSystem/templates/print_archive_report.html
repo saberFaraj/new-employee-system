@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تقرير أرشيف الحضور والانصراف</title>
+    <style>
+        @media print {
+            @page { 
+                size: A4; 
+                margin: 1cm; 
+            }
+            .no-print { 
+                display: none !important; 
+            }
+            body { 
+                font-size: 12px; 
+            }
+        }
+        
+        body { 
+            font-family: 'Arial', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            line-height: 1.4; 
+            margin: 0; 
+            padding: 20px; 
+            background: white;
+            color: #2c3e50;
+        }
+        
+        .header { 
+            text-align: center; 
+            border-bottom: 3px double #2c3e50; 
+            padding-bottom: 15px; 
+            margin-bottom: 20px; 
+        }
+        
+        .header h1 { 
+            color: #2c3e50; 
+            margin-bottom: 10px; 
+            font-size: 24px;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .report-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-right: 4px solid #3498db;
+        }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .filter-item {
+            background: #ecf0f1;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border-top: 4px solid #3498db;
+        }
+        
+        .stat-card h3 {
+            margin: 0;
+            font-size: 24px;
+            color: #2c3e50;
+        }
+        
+        .stat-card p {
+            margin: 5px 0 0 0;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 12px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #2c3e50;
+            color: white;
+            font-weight: bold;
+            padding: 10px 8px;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .badge-success { background: #28a745; color: white; }
+        .badge-warning { background: #ffc107; color: black; }
+        .badge-danger { background: #dc3545; color: white; }
+        .badge-info { background: #17a2b8; color: white; }
+        .badge-secondary { background: #6c757d; color: white; }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #bdc3c7;
+            color: #7f8c8d;
+            font-size: 11px;
+        }
+        
+        .print-date {
+            text-align: left;
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        /* تنسيقات للطباعة */
+        @media print {
+            .stat-card {
+                border: 1px solid #ddd;
+                border-top: 4px solid #3498db;
+            }
+            
+            table {
+                page-break-inside: auto;
+            }
+            
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- أزرار التحكم (تختفي عند الطباعة) -->
+    <div class="no-print" style="text-align: center; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+        <button onclick="window.print()" style="
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        ">
+            🖨️ طباعة التقرير
+        </button>
+        <button onclick="window.close()" style="
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        ">
+            ❌ إغلاق النافذة
+        </button>
+    </div>
+
+    <!-- تاريخ الطباعة -->
+    <div class="print-date">
+        تاريخ الطباعة: <span id="printDate"></span>
+    </div>
+
+    <!-- رأس التقرير -->
+    <div class="header">
+        <h1>تقرير أرشيف الحضور والانصراف</h1>
+        <div class="subtitle">الإدارة العامة لتدريب قوات الأمن</div>
+        <div class="subtitle">نظام إدارة الموظفين</div>
+    </div>
+
+    <!-- معلومات التقرير -->
+    <div class="report-info">
+        <h3 style="margin-top: 0; color: #2c3e50;">معلومات التقرير</h3>
+        <div class="filters">
+            {% if search_query %}
+            <div class="filter-item">
+                <strong>بحث:</strong> {{ search_query }}
+            </div>
+            {% endif %}
+            
+            {% if day_filter %}
+            <div class="filter-item">
+                <strong>اليوم:</strong> 
+                {% if day_filter == 'today' %}
+                    اليوم فقط
+                {% else %}
+                    {{ day_filter }}
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if month_filter %}
+            <div class="filter-item">
+                <strong>الشهر:</strong> {{ month_filter }}
+            </div>
+            {% endif %}
+            
+            {% if year_filter %}
+            <div class="filter-item">
+                <strong>السنة:</strong> {{ year_filter }}
+            </div>
+            {% endif %}
+            
+            {% if status_filter %}
+            <div class="filter-item">
+                <strong>الحالة:</strong> {{ status_filter }}
+            </div>
+            {% endif %}
+            
+            <div class="filter-item">
+                <strong>عدد السجلات:</strong> {{ attendance_records|length }}
+            </div>
+        </div>
+    </div>
+
+    <!-- إحصائيات سريعة -->
+    <div class="stats">
+        <div class="stat-card">
+            <h3>{{ attendance_records|length }}</h3>
+            <p>إجمالي السجلات</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ (attendance_records|selectattr('status', 'equalto', 'حاضر')|list)|length }}</h3>
+            <p>سجلات الحضور</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ "%.1f"|format((attendance_records|selectattr('work_hours')|map(attribute='work_hours')|sum) / (attendance_records|selectattr('work_hours')|list|length) if (attendance_records|selectattr('work_hours')|list|length) > 0 else 0) }}</h3>
+            <p>متوسط الساعات</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ "%.1f"|format(((attendance_records|selectattr('status', 'equalto', 'حاضر')|list)|length / attendance_records|length * 100) if attendance_records|length > 0 else 0) }}%</h3>
+            <p>نسبة الحضور</p>
+        </div>
+    </div>
+
+    <!-- جدول السجلات -->
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>اسم الموظف</th>
+                <th>القسم</th>
+                <th>التاريخ</th>
+                <th>الحضور</th>
+                <th>الانصراف</th>
+                <th>ساعات العمل</th>
+                <th>الحالة</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in attendance_records %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ record.employee.name }}</td>
+                <td>{{ record.employee.department }}</td>
+                <td>{{ record.attendance_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ record.check_in.strftime('%H:%M') if record.check_in else '-' }}</td>
+                <td>{{ record.check_out.strftime('%H:%M') if record.check_out else '-' }}</td>
+                <td>
+                    <span class="badge badge-{% if record.work_hours and record.work_hours >= 8 %}success{% elif record.work_hours %}warning{% else %}secondary{% endif %}">
+                        {{ record.work_hours if record.work_hours else 0 }} ساعة
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-{% if record.status == 'حاضر' %}success{% elif record.status == 'غائب' %}danger{% else %}info{% endif %}">
+                        {{ record.status }}
+                    </span>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 20px; color: #7f8c8d;">
+                    لا توجد سجلات متاحة للعرض
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- ملخص التقرير -->
+    <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 5px; border-right: 4px solid #e74c3c;">
+        <h4 style="margin-top: 0; color: #2c3e50;">ملخص التقرير</h4>
+        <p><strong>الفترة:</strong> 
+            {% if day_filter == 'today' %}
+                اليوم فقط
+            {% elif day_filter and month_filter and year_filter %}
+                {{ day_filter }}/{{ month_filter }}/{{ year_filter }}
+            {% elif month_filter and year_filter %}
+                شهر {{ month_filter }} سنة {{ year_filter }}
+            {% elif year_filter %}
+                سنة {{ year_filter }}
+            {% else %}
+                جميع الفترات
+            {% endif %}
+        </p>
+        <p><strong>إجمالي السجلات:</strong> {{ attendance_records|length }} سجل</p>
+        <p><strong>نسبة الحضور:</strong> {{ "%.1f"|format(((attendance_records|selectattr('status', 'equalto', 'حاضر')|list)|length / attendance_records|length * 100) if attendance_records|length > 0 else 0) }}%</p>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <div class="footer">
+        <p>هذا التقرير تم إنشاؤه تلقائياً من نظام إدارة الموظفين</p>
+        <p>الإدارة العامة لتدريب قوات الأمن - قسم تكنولوجيا المعلومات</p>
+        <p>© 2025 - جميع الحقوق محفوظة</p>
+    </div>
+
+    <script>
+        // إضافة التاريخ الحالي للطباعة
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const dateString = now.toLocaleDateString('ar-EG') + ' - ' + now.toLocaleTimeString('ar-EG', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            document.getElementById('printDate').textContent = dateString;
+            
+            // طباعة تلقائية بعد تحميل الصفحة
+            setTimeout(() => {
+                window.print();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

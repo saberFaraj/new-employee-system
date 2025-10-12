@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">تعديل الملف الأرشيفي</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">عنوان الملف</label>
+                        <input type="text" class="form-control" id="title" name="title" value="{{ file.title }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">وصف الملف</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ file.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">الملف الحالي</label>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-file-earmark"></i>
+                                        {{ file.filename.split('_', 1)[1] if '_' in file.filename else file.filename }}
+                                    </div>
+                                    <a href="{{ url_for('download_file', file_type='archive', filename=file.filename) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-download"></i> تحميل
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="new_file" class="form-label">استبدال الملف (اختياري)</label>
+                        <input type="file" class="form-control" id="new_file" name="new_file">
+                        <div class="form-text">
+                            يمكنك رفع ملف جديد ليحل محل الملف الحالي. اتركه فارغاً إذا كنت لا تريد تغيير الملف.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">معلومات إضافية</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-control-static">
+                                    <i class="bi bi-calendar"></i> تاريخ الرفع: {{ file.uploaded_at.strftime('%Y-%m-%d') }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-control-static">
+                                    <i class="bi bi-clock"></i> وقت الرفع: {{ file.uploaded_at.strftime('%H:%M') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('archive') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-right"></i> العودة للأرشيف
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> حفظ التعديلات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

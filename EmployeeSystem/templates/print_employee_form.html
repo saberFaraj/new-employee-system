@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استمارة موظف - {{ employee.name }}</title>
+    <style>
+        @media print {
+            @page {
+                size: A4;
+                margin: 0.5cm;
+            }
+            body {
+                font-family: 'Arial', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                line-height: 1.4;
+                margin: 0;
+                padding: 15px;
+                background: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .page-break {
+                page-break-after: always;
+            }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.4;
+            color: #2c3e50;
+            background: white;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px double #2c3e50;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .header .subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .content-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .photo-section {
+            flex: 0 0 200px;
+            text-align: center;
+        }
+        
+        .employee-photo {
+            width: 180px;
+            height: 220px;
+            border: 2px solid #34495e;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f8f9fa;
+        }
+        
+        .photo-placeholder {
+            width: 180px;
+            height: 220px;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            margin: 0 auto;
+        }
+        
+        .photo-placeholder i {
+            font-size: 48px;
+            color: #bdc3c7;
+        }
+        
+        .data-section {
+            flex: 1;
+        }
+        
+        .section-title {
+            background: #34495e;
+            color: white;
+            padding: 8px 12px;
+            margin: 0 0 12px 0;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .basic-info {
+            margin-bottom: 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            display: block;
+            font-size: 13px;
+        }
+        
+        .info-value {
+            padding: 6px 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            background: #f8f9fa;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+        
+        .form-data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .form-field {
+            margin-bottom: 10px;
+        }
+        
+        .field-label {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            display: block;
+            font-size: 13px;
+        }
+        
+        .field-value {
+            padding: 6px 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            background: #f8f9fa;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+        
+        .empty-field {
+            color: #95a5a6;
+            font-style: italic;
+        }
+        
+        .signature-section {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #bdc3c7;
+        }
+        
+        .signature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            text-align: center;
+        }
+        
+        .signature-box {
+            padding: 15px;
+        }
+        
+        .signature-line {
+            display: inline-block;
+            width: 180px;
+            border-bottom: 1px solid #2c3e50;
+            margin: 10px 0 5px 0;
+        }
+        
+        .signature-label {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .signature-details {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #bdc3c7;
+            color: #7f8c8d;
+            font-size: 11px;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        .photo-label {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        .system-info {
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+        
+        .system-info p {
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- أزرار التحكم (تختفي عند الطباعة) -->
+    <div class="no-print" style="text-align: center; margin-bottom: 20px; padding: 10px; background: #f8f9fa; border-radius: 8px;">
+        <button onclick="window.print()" style="
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        ">
+            🖨️ طباعة الاستمارة
+        </button>
+        <button onclick="window.close()" style="
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        ">
+            ❌ إغلاق النافذة
+        </button>
+        <button onclick="location.reload()" style="
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        ">
+            🔄 تحديث الصفحة
+        </button>
+    </div>
+
+    <!-- رأس الصفحة -->
+    <div class="header">
+        <h1>استمارة بيانات الموظف</h1>
+        <div class="subtitle">الإدارة العامة لتدريب قوات الأمن</div>
+        <div style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">
+            تاريخ الطباعة: <span id="printDate"></span>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="content-container">
+        <!-- قسم الصورة (على اليسار) -->
+        <div class="photo-section">
+            <div class="section-title">صورة الموظف</div>
+            {% if photos and photos[0] %}
+            <img src="{{ url_for('download_employee_photo', filename=photos[0].photo_filename, _external=True) }}" 
+                 alt="صورة الموظف {{ employee.name }}" 
+                 class="employee-photo"
+                 onerror="this.style.display='none'; document.getElementById('noPhoto').style.display='block';">
+            <div class="photo-label">الصورة الرسمية</div>
+            {% else %}
+            <div class="photo-placeholder">
+                <i class="bi bi-person-square"></i>
+            </div>
+            <div class="photo-label">لا توجد صورة</div>
+            {% endif %}
+            
+            <!-- معلومات النظام -->
+            <div class="system-info">
+                <p><strong>رقم الملف:</strong> {{ employee.id }}</p>
+                <p><strong>التاريخ:</strong> {{ employee.created_at.strftime('%Y-%m-%d') }}</p>
+                {% if photos and photos[0] %}
+                <p><strong>آخر تحديث:</strong> {{ photos[0].uploaded_at.strftime('%Y-%m-%d') }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- قسم البيانات (على اليمين) -->
+        <div class="data-section">
+            <!-- المعلومات الأساسية -->
+            <div class="basic-info">
+                <div class="section-title">البيانات الأساسية</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">اسم الموظف</span>
+                        <div class="info-value">{{ employee.name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">القسم</span>
+                        <div class="info-value">{{ employee.department }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- البيانات المخصصة -->
+            {% if form_settings %}
+            <div class="form-data">
+                <div class="section-title">البيانات الشخصية</div>
+                <div class="form-data-grid">
+                    {% for field in form_settings %}
+                    <div class="form-field">
+                        <span class="field-label {% if field.is_required %}required{% endif %}">
+                            {{ field.field_label }}
+                        </span>
+                        <div class="field-value {% if not form_data[field.field_name] %}empty-field{% endif %}">
+                            {{ form_data[field.field_name] or 'غير مذكور' }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- قسم التوقيعات -->
+    <div class="signature-section">
+        <div class="section-title">التوقيعات والختم</div>
+        <div class="signature-grid">
+            <div class="signature-box">
+                <div class="signature-label">توقيع الموظف</div>
+                <div class="signature-line"></div>
+                <div class="signature-details">
+                    الاسم: {{ employee.name }}<br>
+                    التاريخ: _________
+                </div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-label">توقيع المسؤول</div>
+                <div class="signature-line"></div>
+                <div class="signature-details">
+                    مدير شؤون الموظفين<br>
+                    التاريخ: _________
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <div class="footer">
+        <p>هذه الاستمارة تم إنشاؤها تلقائياً من نظام إدارة الموظفين</p>
+        <p>الإدارة العامة لتدريب قوات الأمن - قسم تكنولوجيا المعلومات</p>
+        <p>© 2025 - جميع الحقوق محفوظة</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}">
+       
+    </script>
+</body>
+</html>

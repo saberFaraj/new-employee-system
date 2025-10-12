@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-pencil-square"></i> تعديل الشكوى
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="employee_name" class="form-label">اسم مقدم الشكوى</label>
+                            <input type="text" class="form-control" id="employee_name" name="employee_name" value="{{ complaint.employee_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="department" class="form-label">تفاصيل عن مقدم الشكوى</label>
+                            <input type="text" class="form-control" id="department" name="department" value="{{ complaint.department }}" >
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="complaint" class="form-label">تفاصيل الشكوى</label>
+                        <textarea class="form-control" id="complaint" name="complaint" rows="4" required>{{ complaint.complaint }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="status" class="form-label">حالة الشكوى</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="جديد" {% if complaint.status == 'جديد' %}selected{% endif %}>جديد</option>
+                            <option value="قيد المراجعة" {% if complaint.status == 'قيد المراجعة' %}selected{% endif %}>قيد المراجعة</option>
+                            <option value="تم الرد" {% if complaint.status == 'تم الرد' %}selected{% endif %}>تم الرد</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="response" class="form-label">الرد على الشكوى</label>
+                        <textarea class="form-control" id="response" name="response" rows="3">{{ complaint.response or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">معلومات إضافية</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-control-static">
+                                    <i class="bi bi-calendar"></i> تاريخ الشكوى: {{ complaint.created_at.strftime('%Y-%m-%d') }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-control-static">
+                                    <i class="bi bi-clock"></i> وقت الشكوى: {{ complaint.created_at.strftime('%H:%M') }}
+                                </div>
+                            </div>
+                            {% if complaint.responded_at %}
+                            <div class="col-md-6 mt-2">
+                                <div class="form-control-static">
+                                    <i class="bi bi-calendar-check"></i> تاريخ الرد: {{ complaint.responded_at.strftime('%Y-%m-%d') }}
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-2">
+                                <div class="form-control-static">
+                                    <i class="bi bi-clock-history"></i> وقت الرد: {{ complaint.responded_at.strftime('%H:%M') }}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('human_rights') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-right"></i> العودة للقائمة
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> حفظ التعديلات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

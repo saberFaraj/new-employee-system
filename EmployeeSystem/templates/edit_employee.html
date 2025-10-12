@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person-gear"></i> تعديل بيانات الموظف
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">اسم الموظف</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ employee.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="department" class="form-label">القسم</label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="">اختر القسم...</option>
+                            {% for department in department_options %}
+                            <option value="{{ department }}" {% if employee.department == department %}selected{% endif %}>
+                                {{ department }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">معلومات إضافية</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-control-static">
+                                    <i class="bi bi-calendar"></i> تاريخ الإضافة: {{ employee.created_at.strftime('%Y-%m-%d') }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-control-static">
+                                    <i class="bi bi-folder2"></i> عدد الملفات: {{ employee.files|length }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-right"></i> العودة للقائمة
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> حفظ التعديلات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

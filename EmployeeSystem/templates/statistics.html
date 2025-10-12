@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card bg-primary text-white text-center shadow">
+            <div class="card-body">
+                <h5 class="card-title">عدد الموظفين</h5>
+                <h2 class="display-4">{{ total_employees }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card bg-success text-white text-center shadow">
+            <div class="card-body">
+                <h5 class="card-title">الملفات المرفوعة</h5>
+                <h2 class="display-4">{{ total_files }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card bg-info text-white text-center shadow">
+            <div class="card-body">
+                <h5 class="card-title">الملفات الأرشيفية</h5>
+                <h2 class="display-4">{{ total_archive_files }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card bg-warning text-dark text-center shadow">
+            <div class="card-body">
+                <h5 class="card-title">شكاوى حقوق الإنسان</h5>
+                <h2 class="display-4">{{ total_complaints }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">توزيع الموظفين حسب الأقسام</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>القسم</th>
+                                <th>عدد الموظفين</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for department, count in departments %}
+                            <tr>
+                                <td>{{ department }}</td>
+                                <td>{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">توزيع ملفات الموظفين حسب النوع</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>نوع الملف</th>
+                                <th>العدد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file_type, count in files_by_type %}
+                            <tr>
+                                <td>
+                                    {% if file_type == 'word' %}
+                                        ملفات Word
+                                    {% elif file_type == 'excel' %}
+                                        ملفات Excel
+                                    {% elif file_type == 'pdf' %}
+                                        ملفات PDF
+                                    {% else %}
+                                        صور
+                                    {% endif %}
+                                </td>
+                                <td>{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="card-title mb-0">حالات شكاوى قسم حقوق الإنسان</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>الحالة</th>
+                                <th>العدد</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for status, count in complaints_by_status %}
+                            <tr>
+                                <td>{{ status }}</td>
+                                <td>{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
